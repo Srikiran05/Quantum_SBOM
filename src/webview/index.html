@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none';
+             style-src 'unsafe-inline' {{CSP_SOURCE}} https://fonts.googleapis.com;
+             font-src https://fonts.gstatic.com {{CSP_SOURCE}};
+             script-src {{CSP_SOURCE}} 'unsafe-inline';
+             img-src data: {{CSP_SOURCE}};" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuantumSBOM — Post-Quantum SBOM Trust</title>
+  <link rel="stylesheet" href="{{CSS_URI}}" />
+</head>
+
+<body>
+  <div class="app">
+
+    <!-- ═══════════════════ HEADER ═══════════════════ -->
+    <header class="header">
+      <div class="header-content">
+        <div class="header-logo">⚛️</div>
+        <div class="header-title">
+          <h1>QuantumSBOM</h1>
+          <p>Post-Quantum Supply Chain Trust Platform</p>
+        </div>
+        <div class="header-badge">
+          <span class="badge badge-pq">ML-DSA-65 + Ed25519</span>
+          <span class="badge badge-status offline" id="statusBadge"> Connecting…</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═══════════════════ TABS ═══════════════════ -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" role="tab" data-tab="ingest">
+        <span class="tab-icon">📦</span> Ingest &amp; Build
+      </button>
+      <button class="tab-btn" role="tab" data-tab="sign">
+        <span class="tab-icon">🔐</span> Sign &amp; Verify
+      </button>
+      <button class="tab-btn" role="tab" data-tab="tamper">
+        <span class="tab-icon">🚨</span> Tamper Demo
+      </button>
+      <button class="tab-btn" role="tab" data-tab="vuln">
+        <span class="tab-icon">🛡️</span> Vuln Scan
+      </button>
+      <button class="tab-btn" role="tab" data-tab="trust">
+        <span class="tab-icon">⚛️</span> Quantum Trust
+      </button>
+    </nav>
+
+    <!-- ═══════════════════ CONTENT ═══════════════════ -->
+    <main class="content">
+
+      <!-- ─────────── TAB: Ingest & Build ─────────── -->
+      <section class="tab-panel active" id="tab-ingest">
+        <div class="section-header">
+          <div>
+            <div class="section-title">Dependency Manifest Ingestion</div>
+            <div class="section-sub">Paste your manifest, resolve metadata, and build a CycloneDX SBOM.</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Manifest Input</div>
+            <label for="manifestType">Manifest Type</label>
+            <select id="manifestType">
+              <option value="requirements.txt">requirements.txt (Python)</option>
+              <option value="package.json">package.json (Node.js)</option>
+              <option value="pyproject.toml">pyproject.toml (Python)</option>
+            </select>
+            <br /><br />
+            <label for="manifestContent">Manifest Content</label>
+            <textarea id="manifestContent" placeholder="Paste your manifest here…">numpy>=1.24.0</textarea>
+            <br />
+            <label for="projectName">Project Name</label>
+            <input type="text" id="projectName" value="numpy-stack" />
+            <div class="btn-group">
+              <button class="btn btn-primary" id="btnResolve">
+                <div class="spinner"></div>
+                <span class="btn-text">🔍 Resolve &amp; Build SBOM</span>
+              </button>
+              <button class="btn btn-secondary btn-sm" id="btnClearIngest">Clear</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Resolved Components</div>
+            <div id="resolveAlert" class="alert hidden"></div>
+            <div class="stat-grid">
+              <div class="stat-card">
+                <div class="stat-value" id="statComponents">—</div>
+                <div class="stat-label">Components</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value" id="statWarnings">—</div>
+                <div class="stat-label">Warnings</div>
+              </div>
+            </div>
+            <div id="componentList" class="empty-state">
+              <div class="empty-icon">📦</div>
+              <div class="empty-text">No components resolved yet</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="sbomCard" style="display:none">
+          <div class="card-title" style="justify-content:space-between;display:flex;flex-wrap:wrap;gap:8px">
+            <span>CycloneDX SBOM (JSON)</span>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-secondary btn-sm" id="btnCopySBOM">📋 Copy</button>
+              <button class="btn btn-secondary btn-sm" id="btnSaveSBOM">💾 Save to file</button>
+            </div>
+          </div>
+          <div id="sbomOutput" class="result-block info"></div>
+        </div>
+      </section>
+
+      <!-- ─────────── TAB: Sign & Verify ─────────── -->
+      <section class="tab-panel" id="tab-sign">
+        <div class="section-header">
+          <div>
+            <div class="section-title">Hybrid Post-Quantum Signing</div>
+            <div class="section-sub">Generate ML-DSA-65 + Ed25519 keys, sign the SBOM, and verify integrity.</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Step 1 — Key Generation</div>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px">
+              Generates a hybrid keypair: <strong style="color:var(--text-accent)">ML-DSA-65</strong> (quantum-resistant
+              lattice)
+              + <strong style="color:#6ee7b7">Ed25519</strong> (classical). Both must verify for the SBOM to be trusted.
+            </p>
+            <button class="btn btn-primary" id="btnKeygen">
+              <div class="spinner"></div>
+              <span class="btn-text">🔑 Generate Hybrid Keys</span>
+            </button>
+            <div id="keygenAlert" class="alert hidden" style="margin-top:12px"></div>
+            <div id="keysDisplay" class="key-grid" style="margin-top:14px;display:none">
+              <div class="key-item">
+                <div class="key-label"><span class="key-dot ed25519"></span> Ed25519 Public Key</div>
+                <div class="key-value" id="ed25519PubKey"></div>
+              </div>
+              <div class="key-item">
+                <div class="key-label"><span class="key-dot mldsa"></span> ML-DSA-65 Public Key</div>
+                <div class="key-value" id="mldsaPubKey"></div>
+              </div>
+              <div class="key-item">
+                <div class="key-label">🔖 Algorithm</div>
+                <div class="key-value" id="keyAlgorithm"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Step 2 — Sign &amp; Verify</div>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px">
+              Signs the SBOM built in the Ingest tab. Both algorithms sign the same canonical
+              SHA-256 hash of the CycloneDX JSON.
+            </p>
+            <div class="btn-group" style="margin-top:0;flex-direction:column;align-items:flex-start;">
+              <button class="btn btn-primary" id="btnSign" disabled>
+                <div class="spinner"></div>
+                <span class="btn-text">✍️ Sign SBOM</span>
+              </button>
+              <button class="btn btn-success" id="btnVerify" disabled>
+                <div class="spinner"></div>
+                <span class="btn-text">✅ Verify Signatures</span>
+              </button>
+            </div>
+            <div id="signAlert" class="alert hidden" style="margin-top:12px"></div>
+          </div>
+        </div>
+
+        <div class="card" id="signaturesCard" style="display:none">
+          <div class="card-title">Signatures</div>
+          <div id="sigHash" style="margin-bottom:12px"></div>
+          <div class="sig-block">
+            <div class="sig-header">
+              <span class="key-dot ed25519"></span> Ed25519
+              <span class="sig-algo">Classical · 64 bytes</span>
+            </div>
+            <div class="sig-value" id="sigEd25519"></div>
+          </div>
+          <div class="sig-block">
+            <div class="sig-header">
+              <span class="key-dot mldsa"></span> ML-DSA-65
+              <span class="sig-algo">NIST FIPS 204 · Lattice-based</span>
+            </div>
+            <div class="sig-value" id="sigMlDsa"></div>
+          </div>
+        </div>
+
+        <div class="card" id="verifyResultCard" style="display:none">
+          <div class="card-title">Verification Result</div>
+          <div id="verifyAlert"></div>
+          <div class="grid-2" style="margin-top:12px">
+            <div class="stat-card" id="statEd25519">
+              <div class="stat-value">—</div>
+              <div class="stat-label">Ed25519</div>
+            </div>
+            <div class="stat-card" id="statMlDsa">
+              <div class="stat-value">—</div>
+              <div class="stat-label">ML-DSA-65</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────────── TAB: Tamper Demo ─────────── -->
+      <section class="tab-panel" id="tab-tamper">
+        <div class="section-header">
+          <div>
+            <div class="section-title">Tamper Detection Demo</div>
+            <div class="section-sub">Mutates a component in the signed SBOM and shows that verification fails — proving
+              cryptographic integrity.</div>
+          </div>
+        </div>
+
+        <div class="alert alert-warning">
+          <span class="alert-icon">⚠️</span>
+          <div>
+            <strong>Prerequisites:</strong> Complete the <em>Ingest &amp; Build</em> and <em>Sign &amp; Verify</em>
+            flows first.
+            This tab simulates an attacker modifying the SBOM after signing.
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Mutation Details</div>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:16px">
+              The backend will mutate the first component's version to
+              <code
+                style="background:rgba(244,63,94,0.2);color:#fda4af;padding:1px 6px;border-radius:4px">TAMPERED-9.9.9</code>
+              then attempt to verify against the original signatures.
+            </p>
+            <button class="btn btn-danger" id="btnTamper" disabled>
+              <div class="spinner"></div>
+              <span class="btn-text">🔴 Simulate Tampering &amp; Verify</span>
+            </button>
+            <div id="tamperAlert" class="alert hidden" style="margin-top:12px"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Result</div>
+            <div id="tamperResultCard">
+              <div class="empty-state">
+                <div class="empty-icon">🔴</div>
+                <div class="empty-text">Run the tamper simulation to see detection</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="tamperedSbomCard" style="display:none">
+          <div class="card-title">Tampered SBOM (What an attacker would produce)</div>
+          <div id="tamperedSbomOutput" class="result-block error"></div>
+        </div>
+      </section>
+
+      <!-- ─────────── TAB: Vuln Scan ─────────── -->
+      <section class="tab-panel" id="tab-vuln">
+        <div class="section-header">
+          <div>
+            <div class="section-title">OSV Vulnerability Scan</div>
+            <div class="section-sub">Cross-reference resolved packages against the OSV.dev database for known CVEs.
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Scan Controls</div>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px">
+            Uses the OSV.dev batch API to query all resolved components simultaneously.
+            Resolve components in the <em>Ingest &amp; Build</em> tab first.
+          </p>
+          <button class="btn btn-primary" id="btnScan" disabled>
+            <div class="spinner"></div>
+            <span class="btn-text">🔎 Scan for CVEs</span>
+          </button>
+          <div id="scanAlert" class="alert hidden" style="margin-top:12px"></div>
+        </div>
+
+        <div id="vulnStats" class="stat-grid" style="display:none">
+          <div class="stat-card">
+            <div class="stat-value" id="statScanned">0</div>
+            <div class="stat-label">Scanned</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statVulnTotal">0</div>
+            <div class="stat-label">Vulns Found</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statCritical">0</div>
+            <div class="stat-label">Critical</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statHigh">0</div>
+            <div class="stat-label">High</div>
+          </div>
+        </div>
+
+        <div class="card" id="vulnTableCard" style="display:none">
+          <div class="card-title">Findings</div>
+          <div style="overflow-x:auto">
+            <table class="vuln-table">
+              <thead>
+                <tr>
+                  <th>Package</th>
+                  <th>Version</th>
+                  <th>CVE / OSV ID</th>
+                  <th>Severity</th>
+                  <th>Summary</th>
+                </tr>
+              </thead>
+              <tbody id="vulnTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" id="vulnCleanCard" style="display:none">
+          <div class="alert alert-success">
+            <span class="alert-icon">✅</span>
+            <div>No known vulnerabilities found in any scanned component. Supply chain looks clean!</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─────────── TAB: Quantum Trust ─────────── -->
+      <section class="tab-panel" id="tab-trust">
+        <div class="section-header">
+          <div>
+            <div class="section-title">Quantum Trust Dashboard</div>
+            <div class="section-sub">Algorithm security posture &amp; crypto-agility overview.</div>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="trustSigned">—</div>
+            <div class="stat-label">SBOMs Signed</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="trustVerified">—</div>
+            <div class="stat-label">Verifications</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="trustComponents">—</div>
+            <div class="stat-label">Components</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="trustVulns">—</div>
+            <div class="stat-label">Vulns Found</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Algorithm Security Matrix</div>
+            <table style="width:100%;border-collapse:collapse;font-size:12px">
+              <thead>
+                <tr>
+                  <th
+                    style="text-align:left;padding:8px 6px;color:var(--text-muted);font-size:10px;font-weight:700;letter-spacing:0.5px;border-bottom:1px solid var(--border)">
+                    Algorithm</th>
+                  <th
+                    style="text-align:left;padding:8px 6px;color:var(--text-muted);font-size:10px;font-weight:700;letter-spacing:0.5px;border-bottom:1px solid var(--border)">
+                    Classical</th>
+                  <th
+                    style="text-align:left;padding:8px 6px;color:var(--text-muted);font-size:10px;font-weight:700;letter-spacing:0.5px;border-bottom:1px solid var(--border)">
+                    Post-Quantum</th>
+                  <th
+                    style="text-align:left;padding:8px 6px;color:var(--text-muted);font-size:10px;font-weight:700;letter-spacing:0.5px;border-bottom:1px solid var(--border)">
+                    Standard</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td
+                    style="padding:8px 6px;border-bottom:1px solid rgba(255,255,255,0.04);color:var(--text-primary);font-weight:600">
+                    ML-DSA-65</td>
+                  <td style="padding:8px 6px;border-bottom:1px solid rgba(255,255,255,0.04)"><span
+                      class="sev-badge sev-CRITICAL">Vulnerable</span></td>
+                  <td style="padding:8px 6px;border-bottom:1px solid rgba(255,255,255,0.04)"><span
+                      class="chip chip-green">✓ Resistant</span></td>
+                  <td
+                    style="padding:8px 6px;border-bottom:1px solid rgba(255,255,255,0.04);color:var(--text-muted);font-size:11px">
+                    NIST FIPS 204</td>
+                </tr>
+                <tr>
+                  <td
+                    style="padding:8px 6px;border-bottom:1px solid rgba(255,255,255,0.04);color:var(--text-primary);font-weight:600">
+                    Ed25519</td>
+                  <td style="padding:8px 6px;border-bottom:1px solid rgba(255,255,255,0.04)"><span
+                      class="chip chip-green">✓ Secure</span></td>
+                  <td style="padding:8px 6px;border-bottom:1px solid rgba(255,255,255,0.04)"><span
+                      class="sev-badge sev-HIGH">Vulnerable (Shor)</span></td>
+                  <td
+                    style="padding:8px 6px;border-bottom:1px solid rgba(255,255,255,0.04);color:var(--text-muted);font-size:11px">
+                    RFC 8032</td>
+                </tr>
+                <tr>
+                  <td
+                    style="padding:8px 6px;border-bottom:1px solid rgba(255,255,255,0.04);color:var(--text-primary);font-weight:600">
+                    RSA-2048</td>
+                  <td style="padding:8px 6px;border-bottom:1px solid rgba(255,255,255,0.04)"><span
+                      class="chip chip-cyan">Adequate</span></td>
+                  <td style="padding:8px 6px;border-bottom:1px solid rgba(255,255,255,0.04)"><span
+                      class="sev-badge sev-CRITICAL">Broken (Shor)</span></td>
+                  <td
+                    style="padding:8px 6px;border-bottom:1px solid rgba(255,255,255,0.04);color:var(--text-muted);font-size:11px">
+                    PKCS#1</td>
+                </tr>
+                <tr>
+                  <td
+                    style="padding:8px 6px;color:var(--text-primary);font-weight:600;background:rgba(99,102,241,0.05)">
+                    <strong>Hybrid (this app)</strong>
+                  </td>
+                  <td style="padding:8px 6px;background:rgba(99,102,241,0.05)"><span class="chip chip-green">✓
+                      Secure</span></td>
+                  <td style="padding:8px 6px;background:rgba(99,102,241,0.05)"><span class="chip chip-green">✓
+                      Resistant</span></td>
+                  <td style="padding:8px 6px;background:rgba(99,102,241,0.05);color:var(--text-muted);font-size:11px">
+                    FIPS 204 + RFC 8032</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Crypto Agility Principle</div>
+            <p style="font-size:12px;color:var(--text-secondary);line-height:1.8;margin-bottom:14px">
+              The hybrid model means <strong style="color:var(--text-primary)">both</strong> signatures must be valid.
+              An attacker with a quantum computer can break Ed25519 — but ML-DSA-65 remains secure
+              (lattice-based hardness ≠ vulnerable to Shor's algorithm).
+            </p>
+            <p style="font-size:12px;color:var(--text-secondary);line-height:1.8;margin-bottom:14px">
+              Conversely, if ML-DSA-65 is ever broken classically, Ed25519 still provides a safety net
+              — this is the <em>crypto-agility</em> guarantee.
+            </p>
+            <div class="alert alert-info" style="font-size:12px">
+              <span class="alert-icon">ℹ️</span>
+              <div>
+                <strong>NIST FIPS 204</strong> (Module-Lattice-Based Digital Signature Standard)
+                was published in August 2024 and is the first post-quantum signature standard
+                approved for production use.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Current Session Status</div>
+          <div id="trustSessionInfo" class="empty-state">
+            <div class="empty-icon">❓</div>
+            <div class="empty-text">No session active yet. Generate keys to start.</div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="{{JS_URI}}"></script>
+</body>
+
+</html>

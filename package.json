@@ -1,0 +1,42 @@
+{
+  "name": "quantumsbom",
+  "displayName": "QuantumSBOM — Post-Quantum SBOM Trust",
+  "description": "Supply-chain security: ingest manifests, build CycloneDX SBOMs, sign with hybrid ML-DSA-65 + Ed25519, scan CVEs — quantum-ready provenance for your dependencies.",
+  "version": "0.1.0",
+  "publisher": "quantumsbom",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other", "Linters"],
+  "keywords": ["sbom", "supply chain", "post-quantum", "cryptography", "cyclonedx", "security"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "quantumsbom.open",
+        "title": "QuantumSBOM: Open Panel",
+        "icon": "$(shield)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        { "command": "quantumsbom.open", "group": "navigation" }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.3.0",
+    "@vscode/vsce": "^2.24.0"
+  },
+  "dependencies": {
+    "@noble/ed25519": "^2.1.0",
+    "@noble/hashes": "^1.4.0"
+  }
+}

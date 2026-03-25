@@ -1,0 +1,128 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:1a75b674-01c1-409e-8ad5-92689566c142",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-03-24T21:04:41.127Z",
+    "tools": [
+      {
+        "vendor": "QuantumSBOM",
+        "name": "quantumsbom-vscode",
+        "version": "0.1.0"
+      }
+    ],
+    "component": {
+      "type": "application",
+      "name": "numpy-stack",
+      "version": "0.0.0"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/numpy@2.4.3",
+      "name": "numpy",
+      "version": "2.4.3",
+      "purl": "pkg:pypi/numpy@2.4.3",
+      "description": "Fundamental package for array computing in Python",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://pypi.org/project/numpy/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/pandas@3.0.1",
+      "name": "pandas",
+      "version": "3.0.1",
+      "purl": "pkg:pypi/pandas@3.0.1",
+      "description": "Powerful data structures for data analysis, time series, and statistics",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://pypi.org/project/pandas/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "BSD 3-Clause License\n         \n         Copyright (c) 2008-2011, AQR Capital Man"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/scikit-learn@1.8.0",
+      "name": "scikit-learn",
+      "version": "1.8.0",
+      "purl": "pkg:pypi/scikit-learn@1.8.0",
+      "description": "A set of python modules for machine learning and data mining",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://pypi.org/project/scikit-learn/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/scipy@1.17.1",
+      "name": "scipy",
+      "version": "1.17.1",
+      "purl": "pkg:pypi/scipy@1.17.1",
+      "description": "Fundamental algorithms for scientific computing in Python",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://pypi.org/project/scipy/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers.\n         All rig"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/matplotlib@3.10.8",
+      "name": "matplotlib",
+      "version": "3.10.8",
+      "purl": "pkg:pypi/matplotlib@3.10.8",
+      "description": "Python plotting package",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://pypi.org/project/matplotlib/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "License agreement for matplotlib versions 1.3.0 and later\n         ============="
+          }
+        }
+      ]
+    }
+  ]
+}

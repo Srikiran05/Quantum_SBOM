@@ -1,0 +1,10 @@
+.vscode-test/
+out/
+node_modules/
+*.vsix
+.git/
+**/*.map
+backend/__pycache__/
+backend/*.pyc
+backend/venv/
+backend/.venv/
